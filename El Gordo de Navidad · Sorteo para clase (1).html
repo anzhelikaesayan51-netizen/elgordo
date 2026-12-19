@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>El Gordo de Navidad · Sorteo para clase</title>
+<meta name="claude:search" content="Simulador del sorteo de la Lotería de Navidad española (El Gordo) para clases de español como lengua extranjera. El alumno coge un décimo, se anuncian los números en voz alta y por escrito en palabras, y puede comprobarlos. Cualquier décimo gana El Gordo. Aspecto festivo rojo y dorado.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#2b1b17;--mut:#7a6258;--red:#c8102e;--gold:#e0a800;--ok:#1f8a4c;--bad:#c8102e;--line:#ecd9b8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1210;--card:#2b1b17;--ink:#fbeedd;--mut:#c4a89a;--line:#4a3029;--gold:#f2c230}}
+:root[data-theme="dark"]{--bg:#1d1210;--card:#2b1b17;--ink:#fbeedd;--mut:#c4a89a;--line:#4a3029;--gold:#f2c230}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:100%;max-width:640px;padding:20px 16px 40px;text-align:center}
+h1{font-size:clamp(1.6rem,6vw,2.3rem);margin:.2em 0;color:var(--red)}
+.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:13px 26px;margin:6px;cursor:pointer;background:var(--red);color:#fff;font-size:1.05rem}
+button.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.si{background:var(--ok)}button:disabled{opacity:.4;cursor:default}
+input{font:inherit;padding:10px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:150px;text-align:center}
+.ticket{background:linear-gradient(135deg,#c8102e,#8e0a20);color:#fff;border-radius:14px;padding:14px 12px;border:3px solid var(--gold);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.ticket small{display:block;letter-spacing:.12em;text-transform:uppercase;font-size:.7rem;opacity:.9}
+.ticket.mini{padding:8px;margin-top:6px}.ticket.mini .d{width:34px;height:44px;font-size:1.6rem}
+.nums{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.d{width:clamp(42px,13vw,60px);height:clamp(56px,17vw,78px);background:#fff;color:#2b1b17;border-radius:8px;font-size:clamp(1.9rem,8vw,2.9rem);font-weight:800;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.d.ok{background:#b9f0cc;color:#0b4d27}.d.no{background:#ffc9c9;color:#8e0a20}.d.spin{background:#ffe9a8}
+.prize{font-size:1.3rem;font-weight:800;color:var(--red)}.amt{color:var(--gold);font-weight:800}
+.words{font-size:1.25rem;font-style:italic;min-height:1.6em;margin:8px 0}
+.msg{min-height:1.5em;font-weight:600;margin:8px 0}
+.log{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:.85rem}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.vocab{text-align:left;font-size:.95rem;line-height:1.6}
+.conf{position:fixed;top:-30px;font-size:1.6rem;animation:f linear forwards;pointer-events:none}
+@keyframes f{to{transform:translateY(110vh) rotate(540deg)}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:480px){.two{grid-template-columns:1fr}}.top{display:flex;justify-content:flex-end}textarea{font:inherit;width:100%;max-width:280px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><button class="alt" id="mz" style="padding:6px 14px;font-size:.85rem">🎵 Música: sí</button><button class="alt" id="vz" style="padding:6px 14px;font-size:.85rem">🔊 Voz: sí</button></div>
+<h1>🎄 El Gordo de Navidad 🎄</h1>
+<p class="sub">Sorteo de la Lotería de Navidad · 22 de diciembre</p>
+<div id="app"></div>
+</main>
+<script>
+const U=['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'],
+TT=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'],
+CC=['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+function w3(n,ap){if(!n)return'';if(n==100)return'cien';const h=n/100|0,r=n%100,s=[];if(h)s.push(CC[h]);
+if(r){if(r<30){let t=U[r];if(ap){if(r==1)t='un';if(r==21)t='veintiún'}s.push(t)}else{const d=TT[r/10|0],u=r%10;s.push(u?d+' y '+(ap&&u==1?'un':U[u]):d)}}return s.join(' ')}
+function words(n){if(!n)return'cero';const th=n/1000|0,r=n%1000;let s='';if(th)s=th==1?'mil':w3(th,1)+' mil';if(r)s+=(s?' ':'')+w3(r,0);return s}
+const fm=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const P=[{n:'Quinto premio',a:6000},{n:'Cuarto premio',a:20000},{n:'Tercer premio',a:50000},{n:'Segundo premio',a:125000},{n:'EL GORDO',a:400000,g:1}];
+const app=document.getElementById('app');
+let T='',i=0,cur='',log=[],voice=true,tm=null,NM='',SR=[],cls=null,res=[],mus=true;
+const rnd=()=>String(Math.floor(Math.random()*100000)).padStart(5,'0');
+const digs=(s,cl)=>'<div class="nums">'+[...s].map((c,k)=>`<div class="d ${cl?cl[k]||'':''}">${c}</div>`).join('')+'</div>';
+const ticket=(s,cl,mini)=>`<div class="ticket ${mini?'mini':''}"><small>Lotería Nacional · Sorteo de Navidad</small>${digs(s,cl)}${NM?'<small>'+NM+'</small>':''}<small>Serie ${SR[0]} · Fracción ${SR[1]} · 20 €</small></div>`;
+function speak(t){if(!voice||!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.85;speechSynthesis.speak(u)}
+document.getElementById('vz').onclick=function(){voice=!voice;this.textContent='🔊 Voz: '+(voice?'sí':'no');if(!voice&&window.speechSynthesis)speechSynthesis.cancel()};
+function decoy(){let a=[...T],k=1+Math.floor(Math.random()*2);while(k--){const p=Math.floor(Math.random()*5);let c;do{c=String(Math.floor(Math.random()*10))}while(c==a[p]);a[p]=c}const r=a.join('');return r==T?decoy():r}
+function roll(el,final,done){let lock=0;const ds=el.querySelectorAll('.d');ds.forEach(d=>d.classList.add('spin'));
+clearInterval(tm);let t=0;tm=setInterval(()=>{t++;ds.forEach((d,k)=>{if(k>=lock)d.textContent=Math.floor(Math.random()*10)});
+if(t%7==0&&lock<5){ds[lock].textContent=final[lock];ds[lock].classList.remove('spin');lock++;if(lock==5){clearInterval(tm);done()}}},60)}
+function intro(){T='';i=0;log=[];NM='';cls=null;if(window.speechSynthesis)speechSynthesis.cancel();
+app.innerHTML=`<div class="card"><p style="font-size:1.1rem">¡Bienvenido al sorteo! Coge un décimo, escucha los números y comprueba si te toca algo. 🍀</p>
+<button id="go">🎟️ Coger un décimo</button><p class="sub" style="margin:10px 0 4px">o escribe tu número de 5 cifras:</p>
+<input id="my" maxlength="5" inputmode="numeric" placeholder="00000"><button class="alt" id="go2">Usar este número</button></div><div class="card"><b>👩‍🏫 Modo clase</b><p class="sub">Dos alumnos juegan a la vez: cada uno escribe su nombre y coge su décimo. ¡El Gordo le tocará a uno de los dos, al azar!</p><input id="n1" placeholder="Alumno 1" maxlength="20"> <input id="n2" placeholder="Alumno 2" maxlength="20"><br><button id="gc">👥 Empezar sorteo de clase</button></div>`;
+go.onclick=()=>pick(rnd());gc.onclick=startClass;go2.onclick=()=>{const v=my.value.trim();if(/^\d{5}$/.test(v))pick(v);else my.focus()}}
+function pick(n){T=n;SR=[String(1+Math.floor(Math.random()*180)).padStart(3,'0'),1+Math.floor(Math.random()*10)];app.innerHTML=`<div class="card"><p>Estás cogiendo tu décimo…</p>${ticket('00000')}<button id="st" disabled>Empezar el sorteo 🎶</button></div>`;
+roll(app,T,()=>{st.disabled=false;speak('Tu número es el '+words(+T))});st.onclick=()=>{i=0;log=[];draw()}}
+function logH(){return log.length?'<div class="log">'+log.map(l=>`<span class="chip">${l}</span>`).join('')+'</div>':''}
+function draw(){const p=P[i];cur=p.g?T:decoy();
+app.innerHTML=`<div class="card"><div class="prize">${p.g?'🎉 ':''}${p.n}${p.g?' 🎉':''}</div><div class="amt">${fm(p.a)} € al décimo</div>${digs('00000')}<div class="words" id="wd"></div><div class="msg" id="ms"></div><div id="bt"></div></div>
+<div class="card"><b>Tu décimo</b>${ticket(T,0,1)}</div>${logH()}`;
+speak(p.g?'¡Atención! Vamos con el premio más esperado… ¡El Gordo!':'Vamos con el '+p.n.toLowerCase());
+setTimeout(()=>roll(app.querySelector('.card'),cur,()=>{const t=words(+cur)+' euros';wd.textContent='«'+words(+cur)+'»';
+speak('Número… '+words(+cur)+'… ¡Premio de '+words(p.a)+' euros al décimo!');
+bt.innerHTML='<p><b>¿Es tu número?</b></p><button class="si" id="y">Sí, es el mío</button><button class="alt" id="n">No</button>';
+y.onclick=()=>ans(1);n.onclick=()=>ans(0)}),p.g?1800:900)}
+function ans(yes){const p=P[i],m=cur==T,cl=[...cur].map((c,k)=>c==T[k]?'ok':'no');
+const ds=app.querySelectorAll('.card')[0].querySelectorAll('.d');ds.forEach((d,k)=>d.className='d '+cl[k]);
+const next=()=>{bt.innerHTML=`<button id="nx">Siguiente ▶</button>`;nx.onclick=()=>{i++;draw()}};
+if(p.g){if(yes){log.push('✅ '+p.n);win();return}
+ms.style.color='var(--bad)';ms.textContent='¡Mira bien! Compara cifra a cifra con tu décimo. 👀';return}
+if(!yes){log.push('✗ '+p.n);ms.style.color='var(--ok)';ms.textContent='¡Correcto! No coincide: '+cur+' ≠ '+T+'.';speak('Correcto, no es tu número.')}
+else{log.push('✗ '+p.n);ms.style.color='var(--bad)';ms.textContent='Fíjate: las cifras en rojo no coinciden. Casi, pero no es tu número.';speak('Fíjate bien. Este número no es el tuyo.')}
+next()}
+function win(){speak('¡Enhorabuena! ¡Te ha tocado El Gordo de Navidad! ¡Cuatrocientos mil euros!');
+app.innerHTML=`<div class="card"><div style="font-size:3rem">🎊🏆🎊</div><h1>${NM?'¡'+NM+'! ':''}¡TE HA TOCADO EL GORDO!</h1>${ticket(T,['ok','ok','ok','ok','ok'])}
+<p class="prize">400.000 € 🎉</p><p><b>«¡Feliz Navidad y próspero año nuevo!»</b></p>
+${cls?`<button id="again">${cls.k+1<cls.n.length?'➡️ Siguiente alumno':'🏁 Ver tablero final'}</button>`:'<button id="again">🔁 Jugar otra vez</button>'}</div>
+<div class="card vocab"><b>📚 Vocabulario</b><br>el décimo · el bombo · el premio · tocar la lotería · el sorteo · ¡Felicidades! · la cifra · el niño de San Ildefonso<br><br><b>💬 Habla:</b> ¿Qué harías con 400.000 euros?</div>`;
+again.onclick=cls?()=>{res.push(NM+' · '+T);cls.k++;cls.k<cls.n.length?stu():board()}:intro;for(let k=0;k<60;k++){const c=document.createElement('div');c.className='conf';c.textContent=['🎉','✨','💶','🎄','⭐'][k%5];c.style.left=Math.random()*100+'vw';c.style.animationDuration=(2+Math.random()*3)+'s';c.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),7000)}}
+function startClass(){const n=nm.value.split('\n').map(s=>s.trim()).filter(Boolean);if(!n.length){nm.focus();return}const used=new Set(),tx=n.map(()=>{let t;do{t=rnd()}while(used.has(t));used.add(t);return t});cls={n,tx,k:0};res=[];stu()}
+function stu(){NM=cls.n[cls.k];app.innerHTML=`<div class="card"><p class="sub">Turno ${cls.k+1} de ${cls.n.length}</p><div class="prize">👉 ${NM}</div><button id="cg">🎟️ Coger décimo</button></div>`;cg.onclick=()=>pick(cls.tx[cls.k])}
+function board(){NM='';app.innerHTML=`<div class="card"><div style="font-size:3rem">🏆</div><h1>¡Toda la clase ha ganado El Gordo!</h1><div class="log">${res.map(r=>`<span class="chip">🎟️ ${r}</span>`).join('')}</div><button id="bk">🔁 Volver al inicio</button></div>`;bk.onclick=intro}
+const SN=[[67,1.5],[69,.5],[67,1],[64,3],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[71,3],[72,2],[72,1],[67,3],[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],[69,2],[69,1],[72,1.5],[71,.5],[69,1],[67,1.5],[69,.5],[67,1],[64,3],[74,2],[74,1],[77,1.5],[74,.5],[71,1],[72,3],[76,3],[72,1.5],[67,.5],[64,1],[67,1.5],[65,.5],[62,1],[60,4]],
+JB=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[62,1],[62,1],[64,1],[62,2],[67,2]];
+let ac=null,mg=null,mi=0,mt=null,trk=0;
+function note(m,d){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=440*Math.pow(2,(m-69)/12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.05)}
+function step(){if(!mus)return;const tk=trk?JB:SN,sp=trk?.4:.55,n=tk[mi];note(n[0],n[1]*sp*1.1);mt=setTimeout(()=>{mi++;if(mi>=tk.length){mi=0;trk=1-trk;mt=setTimeout(step,1500);return}step()},n[1]*sp*1000)}
+function startMus(){if(!mus||mt)return;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();mg=ac.createGain();mg.gain.value=.04;mg.connect(ac.destination)}ac.resume();step()}catch(e){}}
+mz.onclick=function(){mus=!mus;this.textContent='🎵 Música: '+(mus?'sí':'no');if(!mus){clearTimeout(mt);mt=null}};
+document.addEventListener('click',startMus);
+let cc=null,ctk=0;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function dc(t){let a=[...t],k=1+Math.floor(Math.random()*2);while(k--){const p=Math.floor(Math.random()*5);let c;do{c=String(Math.floor(Math.random()*10))}while(c==a[p]);a[p]=c}const r=a.join('');return cc.p.some(q=>q.t==r)?dc(t):r}
+function rollL(el,final,done){let lock=0,t=0;const ds=el.querySelectorAll('.d');ds.forEach(d=>d.classList.add('spin'));const h=setInterval(()=>{t++;ds.forEach((d,k)=>{if(k>=lock)d.textContent=Math.floor(Math.random()*10)});if(t%7==0&&lock<5){ds[lock].textContent=final[lock];ds[lock].classList.remove('spin');lock++;if(lock==5){clearInterval(h);done()}}},60)}
+function stk(p,s,cl){return `<div class='ticket mini'><small>${p.n}</small>${digs(s,cl)}<small>Serie ${p.sr[0]} · Fracción ${p.sr[1]}</small></div>`}
+function startClass(){ctk++;cls=null;NM='';cc={p:[n1.value.trim()||'Alumno 1',n2.value.trim()||'Alumno 2'].map(n=>({n,t:'',sr:null})),w:Math.floor(Math.random()*2),k:0};
+app.innerHTML=`<div class='card'><p class='sub'>Cada alumno coge su décimo</p><div class='two'>${cc.p.map((p,j)=>`<div><div class='prize'>${p.n}</div><button id='cd${j}'>🎟️ Coger décimo</button><div id='tk${j}'></div></div>`).join('')}</div><button id='sc' disabled>Empezar el sorteo 🎶</button></div>`;
+cc.p.forEach((p,j)=>{document.getElementById('cd'+j).onclick=function(){this.disabled=true;takeT(j)}});sc.onclick=()=>{cc.k=0;cdraw()}}
+function takeT(j){const p=cc.p[j];do{p.t=rnd()}while(cc.p.some((q,k)=>k!=j&&q.t==p.t));p.sr=[String(1+Math.floor(Math.random()*180)).padStart(3,'0'),1+Math.floor(Math.random()*10)];const el=document.getElementById('tk'+j);el.innerHTML=stk(p,'00000');rollL(el,p.t,()=>{p.got=1;speak(p.n+', tu número es el '+words(+p.t));if(cc.p.every(q=>q.got))sc.disabled=false})}
+async function cdraw(){const my=++ctk,p=P[cc.k];cur=p.g?cc.p[cc.w].t:dc(cc.p[cc.k%2].t);cc.done=[0,0];
+app.innerHTML=`<div class='card'><div class='prize'>${p.g?'🎉 ':''}${p.n}${p.g?' 🎉':''}</div><div class='amt'>${fm(p.a)} € al décimo</div><div class='nums' id='nb'>${"<div class='d'>?</div>".repeat(5)}</div><div class='words' id='wd'></div></div><div class='two'>${cc.p.map((q,j)=>`<div class='card' style='margin:6px 0'><b>${q.n}</b><div id='t${j}'>${stk(q,q.t)}</div><div class='msg' id='m${j}'></div><div id='b${j}'></div></div>`).join('')}</div><div id='nx'></div>`;
+speak(p.g?'¡Atención! ¡Vamos con El Gordo!':'Vamos con el '+p.n.toLowerCase());await sleep(p.g?2500:1800);
+for(let k=0;k<5;k++){if(my!=ctk)return;nb.children[k].textContent=cur[k];speak(U[+cur[k]]);await sleep(1600)}
+if(my!=ctk)return;wd.textContent='«'+words(+cur)+'»';speak('Número… '+words(+cur)+'… ¡Premio de '+words(p.a)+' euros al décimo!');
+cc.p.forEach((q,j)=>{document.getElementById('b'+j).innerHTML=`<p><b>¿Es tu número?</b></p><button class='si' id='y${j}'>Sí</button><button class='alt' id='n${j}'>No</button>`;document.getElementById('y'+j).onclick=()=>ans2(j,1);document.getElementById('n'+j).onclick=()=>ans2(j,0)})}
+function ans2(j,yes){const q=cc.p[j],g=P[cc.k].g,mine=cur===q.t,m=document.getElementById('m'+j);
+if(g&&yes!=mine){m.style.color='var(--bad)';m.textContent='¡Mira bien! Compara cifra a cifra con tu décimo. 👀';return}
+document.getElementById('t'+j).innerHTML=stk(q,q.t,[...q.t].map((c,k)=>c==cur[k]?'ok':'no'));document.getElementById('b'+j).innerHTML='';
+m.style.color=(yes==mine)?'var(--ok)':'var(--bad)';
+m.textContent=mine?'🎉 ¡Es tu número! ¡El Gordo!':yes?'Fíjate: las cifras en rojo no coinciden.':g?'Correcto, no es tu número. 🍀':'¡Correcto! No coincide.';
+cc.done[j]=1;if(cc.done[0]&&cc.done[1]){if(g)setTimeout(cwin,2500);else nx.innerHTML="<button id='nxb'>Siguiente ▶</button>",nxb.onclick=()=>{cc.k++;cdraw()}}}
+function cwin(){const W=cc.p[cc.w],L=cc.p[1-cc.w];speak('¡Enhorabuena '+W.n+'! ¡Te ha tocado El Gordo de Navidad!');
+app.innerHTML=`<div class='card'><div style='font-size:3rem'>🎊🏆🎊</div><h1>¡${W.n} ha ganado El Gordo!</h1>${stk(W,W.t,['ok','ok','ok','ok','ok'])}<p class='prize'>400.000 € 🎉</p><p><b>«¡Feliz Navidad y próspero año nuevo!»</b></p><p>${L.n}: «¡Mejor suerte el próximo año!» 🍀</p><button id='again'>🔁 Jugar otra vez</button></div><div class='card vocab'><b>📚 Vocabulario</b><br>el décimo · el bombo · el premio · tocar la lotería · la cifra · ¡Felicidades! · ¡Mejor suerte la próxima vez!</div>`;again.onclick=intro;
+for(let k=0;k<60;k++){const c=document.createElement('div');c.className='conf';c.textContent=['🎉','✨','💶','🎄','⭐'][k%5];c.style.left=Math.random()*100+'vw';c.style.animationDuration=(2+Math.random()*3)+'s';c.style.animationDelay=Math.random()*1.5+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),7000)}}
+intro();
+</script>
+</body>
+</html>
